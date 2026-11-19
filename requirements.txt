@@ -1,0 +1,5 @@
+altair==6.0.0
+numpy==2.4.3
+pandas==2.3.3
+requests==2.33.0
+streamlit==1.55.0
