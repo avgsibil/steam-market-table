@@ -9,10 +9,18 @@ import pandas as pd
 
 from process_lock import ProcessLock
 from refresh_expanded_catalog import refresh_from_snapshots
-from scanner_db import load_latest_quotes
+from scanner_db import connect, load_latest_quotes
+import sqlite3
 
 
 class CleanStartTest(unittest.TestCase):
+    def test_database_context_closes_file_handle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with connect(Path(directory) / "scanner.db") as connection:
+                connection.execute("SELECT 1")
+            with self.assertRaises(sqlite3.ProgrammingError):
+                connection.execute("SELECT 1")
+
     def snapshots(self, root, buff=True):
         name = "AK-47 | Test (Field-Tested)"
         payloads = {
