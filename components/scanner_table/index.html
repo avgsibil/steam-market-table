@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    :root {
+      --bg: #07110d;
+      --panel: #0d1812;
+      --panel-2: #132019;
+      --line: #274231;
+      --line-soft: #1d2b23;
+      --text: #edf7f0;
+      --muted: #b8d8c1;
+      --accent: #83c79a;
+      --selected: #193826;
+      --hover: #13251a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text);
+      font-family: "Source Sans Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+    .scanner-table-shell {
+      height: 440px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: inset 0 1px 0 rgba(131, 199, 154, 0.08);
+    }
+    .scanner-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      table-layout: fixed;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .scanner-table th:nth-child(1) { width: 3%; }
+    .scanner-table th:nth-child(2) { width: 28%; }
+    .scanner-table th:nth-child(3),
+    .scanner-table th:nth-child(4),
+    .scanner-table th:nth-child(5) { width: 8%; }
+    .scanner-table th:nth-child(6) { width: 6%; }
+    .scanner-table th:nth-child(7),
+    .scanner-table th:nth-child(8) { width: 8%; }
+    .scanner-table th:nth-child(9) { width: 6%; }
+    .scanner-table th:nth-child(10),
+    .scanner-table th:nth-child(11) { width: 6%; }
+    .scanner-table.columns-4 th:nth-child(1) { width: 58%; }
+    .scanner-table.columns-4 th:nth-child(2),
+    .scanner-table.columns-4 th:nth-child(3),
+    .scanner-table.columns-4 th:nth-child(4) { width: 14%; }
+    .scanner-table.columns-5 th:nth-child(1) { width: 48%; }
+    .scanner-table.columns-5 th:nth-child(2),
+    .scanner-table.columns-5 th:nth-child(3) { width: 14%; }
+    .scanner-table.columns-5 th:nth-child(4) { width: 10%; }
+    .scanner-table.columns-5 th:nth-child(5) { width: 14%; }
+    .scanner-table.columns-7 th:nth-child(1) { width: 40%; }
+    .scanner-table.columns-7 th:nth-child(2),
+    .scanner-table.columns-7 th:nth-child(3) { width: 12%; }
+    .scanner-table.columns-7 th:nth-child(4) { width: 9%; }
+    .scanner-table.columns-7 th:nth-child(5) { width: 13%; }
+    .scanner-table.columns-7 th:nth-child(6),
+    .scanner-table.columns-7 th:nth-child(7) { width: 7%; }
+    .scanner-table.columns-9 th:nth-child(1) { width: 32%; }
+    .scanner-table.columns-9 th:nth-child(2),
+    .scanner-table.columns-9 th:nth-child(3),
+    .scanner-table.columns-9 th:nth-child(4) { width: 11%; }
+    .scanner-table.columns-9 th:nth-child(5) { width: 8%; }
+    .scanner-table.columns-9 th:nth-child(6) { width: 12%; }
+    .scanner-table.columns-9 th:nth-child(7),
+    .scanner-table.columns-9 th:nth-child(8),
+    .scanner-table.columns-9 th:nth-child(9) { width: 5%; }
+    .scanner-table.columns-8 th:nth-child(1) { width: 35%; }
+    .scanner-table.columns-8 th:nth-child(2),
+    .scanner-table.columns-8 th:nth-child(3) { width: 11%; }
+    .scanner-table.columns-8 th:nth-child(4) { width: 10%; }
+    .scanner-table.columns-8 th:nth-child(5) { width: 8%; }
+    .scanner-table.columns-8 th:nth-child(6) { width: 13%; }
+    .scanner-table.columns-8 th:nth-child(7),
+    .scanner-table.columns-8 th:nth-child(8) { width: 6%; }
+    .scanner-table.columns-6 th:nth-child(1) { width: 46%; }
+    .scanner-table.columns-6 th:nth-child(2),
+    .scanner-table.columns-6 th:nth-child(3) { width: 12%; }
+    .scanner-table.columns-6 th:nth-child(4) { width: 9%; }
+    .scanner-table.columns-6 th:nth-child(5) { width: 13%; }
+    .scanner-table.columns-6 th:nth-child(6) { width: 8%; }
+    .scanner-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--panel-2);
+      color: var(--muted);
+      text-align: left;
+      font-weight: 650;
+      padding: 8px 5px;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid #203427;
+      white-space: normal;
+    }
+    .scanner-sort-button {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .scanner-sort-button:hover { color: var(--text); }
+    .scanner-sort-arrow {
+      display: inline-block;
+      min-width: 1em;
+      margin-left: 4px;
+      color: var(--accent);
+    }
+    .scanner-table td {
+      border-bottom: 1px solid var(--line-soft);
+      border-right: 1px solid var(--line-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      background: #0b120f;
+      padding: 0;
+    }
+    .scanner-table tr:hover td { background: var(--hover); }
+    .scanner-table tr.scanner-row-selected td { background: var(--selected); }
+    .scanner-cell-button {
+      display: block;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 5px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .scanner-name-text {
+      cursor: text;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .scanner-number-cell .scanner-cell-button { text-align: right; }
+    .scanner-cell-button:focus,
+    .scanner-cell-button:focus-visible {
+      outline: 1px solid rgba(131, 199, 154, 0.55);
+      outline-offset: -2px;
+    }
+    .scanner-service-cell {
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .scanner-service-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .scanner-service-link:hover {
+      color: #b7e3c2;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    const DEFAULT_COLUMNS = [
+      "★",
+      "Название",
+      "BUFF, ₽",
+      "Buy, ₽",
+      "Мин. лот, ₽",
+      "Продажи 7д",
+      "Мгнов., ₽",
+      "Выстав., ₽",
+      "ROI, %",
+      "BUFF",
+      "Маркет",
+    ];
+    const SERVICE_LABELS = { BUFF: "BUFF", "Маркет": "Маркет", Steam: "Steam" };
+    const SORTABLE_COLUMNS = {
+      "BUFF, ₽": "Цена BUFF",
+      "Маркет, ₽": "Цена Маркет",
+      "Steam, ₽": "Цена Steam",
+      "ROI, %": "ROI",
+    };
+
+    function send(type, data) {
+      window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, "*");
+    }
+
+    function setFrameHeight() {
+      const height = Math.max(460, document.documentElement.scrollHeight || 0);
+      send("streamlit:setFrameHeight", { height });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatValue(column, value, numericColumns) {
+      if (value === null || value === undefined || value === "") return "";
+      if ([
+        "BUFF, ₽",
+        "Маркет, ₽",
+        "Buy, ₽",
+        "Мин. лот, ₽",
+        "Мгнов., ₽",
+        "Выстав., ₽",
+        "ROI, %",
+        "Steam, ₽",
+        "Экономия, ₽",
+        "Скидка, %",
+      ].includes(column)) {
+        const number = Number(value);
+        return Number.isFinite(number) ? number.toFixed(2) : String(value);
+      }
+      if (numericColumns.has(column)) {
+        const number = Number(value);
+        return Number.isFinite(number) ? String(Math.trunc(number)) : String(value);
+      }
+      return String(value);
+    }
+
+    function selectSkin(name) {
+      if (!name) return;
+      send("streamlit:setComponentValue", { value: name, dataType: "json" });
+    }
+
+    function render(args) {
+      const rows = Array.isArray(args.rows) ? args.rows : [];
+      const columns = Array.isArray(args.columns) && args.columns.length ? args.columns : DEFAULT_COLUMNS;
+      const numericColumns = new Set(columns.filter(
+        (column) => ![
+          "★",
+          "Название",
+          "Название для поиска на BUFF",
+          "BUFF",
+          "Маркет",
+          "Steam",
+        ].includes(column)
+      ));
+      const selectedName = args.selected_name || "";
+      const activeSortColumn = args.active_sort_column || "Название";
+      const activeSortDirection = args.active_sort_direction || "По возрастанию";
+      const root = document.getElementById("root");
+      const header = columns.map((column) => {
+        const appColumn = SORTABLE_COLUMNS[column];
+        if (!appColumn) return `<th>${escapeHtml(column)}</th>`;
+        const arrow = activeSortColumn === appColumn
+          ? (activeSortDirection === "По возрастанию" ? "▲" : "▼")
+          : "↕";
+        return `<th><button class="scanner-sort-button" type="button" data-sort-column="${escapeHtml(appColumn)}">${escapeHtml(column)}<span class="scanner-sort-arrow">${arrow}</span></button></th>`;
+      }).join("");
+      const body = rows.map((row) => {
+        const name = String(row["Название"] || row["Название для поиска на BUFF"] || "");
+        const rowClass = name === selectedName ? "scanner-row scanner-row-selected" : "scanner-row";
+        const cells = columns.map((column) => {
+          const rawValue = row[column] ?? "";
+          if (SERVICE_LABELS[column]) {
+            const url = String(rawValue);
+            if (!url.startsWith("http")) return '<td class="scanner-service-cell"></td>';
+            return `<td class="scanner-service-cell"><a class="scanner-service-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${SERVICE_LABELS[column]}</a></td>`;
+          }
+          const value = formatValue(column, rawValue, numericColumns);
+          if (column === "Название" || column === "Название для поиска на BUFF") {
+            return `<td class="scanner-text-cell" title="${escapeHtml(String(rawValue))}"><div class="scanner-cell-button scanner-name-text">${escapeHtml(value)}</div></td>`;
+          }
+          const cellClass = numericColumns.has(column) ? "scanner-number-cell" : "scanner-text-cell";
+          return `<td class="${cellClass}" title="${escapeHtml(String(rawValue))}"><button class="scanner-cell-button" type="button" data-skin="${escapeHtml(name)}">${escapeHtml(value)}</button></td>`;
+        }).join("");
+        return `<tr class="${rowClass}">${cells}</tr>`;
+      }).join("");
+
+      root.innerHTML = `<div class="scanner-table-shell"><table class="scanner-table columns-${columns.length}"><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
+      root.querySelectorAll("[data-skin]").forEach((button) => {
+        button.addEventListener("click", () => selectSkin(button.dataset.skin));
+      });
+      root.querySelectorAll("[data-sort-column]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const column = button.dataset.sortColumn;
+          const direction = activeSortColumn === column
+            ? (activeSortDirection === "По возрастанию" ? "По убыванию" : "По возрастанию")
+            : (column === "ROI" ? "По убыванию" : "По возрастанию");
+          send("streamlit:setComponentValue", {
+            value: { type: "sort", column, direction },
+            dataType: "json",
+          });
+        });
+      });
+      setFrameHeight();
+    }
+
+    window.addEventListener("message", (event) => {
+      const message = event.data || {};
+      if (message.type === "streamlit:render") render(message.args || {});
+    });
+
+    send("streamlit:componentReady", { apiVersion: 1 });
+    setFrameHeight();
+  </script>
+</body>
+</html>
